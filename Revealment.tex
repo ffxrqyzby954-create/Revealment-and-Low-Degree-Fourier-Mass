@@ -1,0 +1,188 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,d}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\author{Zhouding Liu}
+\date{}
+
+\newcommand{\wt}{\mathcal W}
+\newcommand{\op}{\mathsf P}
+\title[Revealment and low-degree Fourier mass]{Small revealment with positive Fourier mass\\ below the reciprocal revealment scale}
+\subjclass[2020]{Primary 60C05. Secondary 42C10, 68Q17, 60J80}
+\keywords{Revealment, Walsh expansion, randomized decision tree, noise sensitivity, branching process}
+\begin{document}
+\begin{abstract}
+Schramm and Steif asked whether a decision tree of revealment $\delta$ forces the first $k$ nonconstant Walsh levels of its output to carry at most $O(k\delta)$ of its squared norm. We construct centered real functions on uniform cubes for which a fixed fraction of the variance lies in these levels while $k\delta$ is of order $1/\log k$. A directed graph with two outgoing edges per vertex gives a sequence of orthogonal projections indexed by the length of a path suffix. We weight these projections by reciprocal length and use independent copies to place the resulting correlation below a common degree cutoff.
+\end{abstract}
+\maketitle
+
+\section{The cumulative question}
+For a real function $F$ on a finite cube with independent uniform signs, write
+\[
+  \widehat F(S)=\E\Big[F\prod_{i\in S}x_i\Big],\qquad
+  \wt_j(F)=\sum_{|S|=j}\widehat F(S)^2,\qquad
+  \wt_{[1,k]}(F)=\sum_{j=1}^k\wt_j(F).
+\]
+A decision tree computes $F$ exactly, choosing its next coordinate from the answers so far and any independent randomness. Its revealment $\delta$ is the largest probability of querying a given coordinate, averaged over the input and any such randomness. Schramm and Steif \cite[Theorem 1.8]{SS} proved
+\begin{equation}\label{single}
+             \wt_j(F)\le j\delta\|F\|_2^2 \qquad(j\ge 1).
+\end{equation}
+On page 623, following that theorem, they raised the possibility of replacing the left side by the sum through level $j$, up to a universal factor. Centering removes any issue with level zero. The following construction gives a negative answer.
+
+\begin{theorem}\label{main}
+There are integers $k\to\infty$, mean-zero real functions $F$ of norm one on finite uniform cubes, and randomized decision trees computing them with revealments $\delta$ such that
+\[
+             k\delta\asymp \frac{1}{\log k},\qquad
+             \wt_{[1,k]}(F)\ge c
+\]
+for an absolute constant $c>0$.
+\end{theorem}
+In particular, if $X'$ is obtained from $X$ by resampling each sign independently with probability $\eps=1/k$, then $\eps/\delta\to\infty$ and
+\[
+ \E[F(X)F(X')]=\sum_{j\ge1}(1-\eps)^j\wt_j(F)\ge c(1-1/k)^k.
+\]
+The functions in the theorem are real-valued. The corresponding question for Boolean outputs and the best possible factor at a single level in \eqref{single} remain separate issues. Gross \cite{Gross} gives an extension of the single-level estimate to fractional queries. We use only ordinary bit queries.
+
+Here is the idea of the construction. First compute a function $f$ by following open paths from one random vertex. Even after the choice of vertex has been averaged out, each additional layer of edges accounts for a comparable increment in squared norm. Weighting the increments in inverse proportion to their degree bounds produces a function $g$ correlated with $f$. Computing $g$ directly may be expensive. We arrange that $f$ vanishes very often, so that one can usually determine a sum of products involving $g$ without evaluating a single copy of $g$.
+
+\section{One open-path experiment}
+Let $s$ be a large positive integer. Set
+\begin{equation}\label{parameters}
+ K=2^s,\quad m=K^2,\quad b=2s+\lceil 3\log_2s\rceil,\quad
+ n=2^b\asymp m s^3,\qquad d=8s+1 .
+\end{equation}
+Use a copy of $V=\{0,1\}^b$ at each time $0,\ldots,K$. From $(v,t)$ draw two directed edges, one to each word at time $t+1$ obtained by deleting the first letter of $v$ and appending a new letter. Let $P$ be the transition matrix which chooses either edge with probability $1/2$. It is doubly stochastic. For every $v$,
+\begin{equation}\label{rows}
+ r_t:=\sum_w P^t(v,w)^2=2^{-\min(t,b)}.
+\end{equation}
+Indeed, the appended letters are independent fair bits.
+
+Each edge $e$ has its own sign $x_e$ and is open when $B_e=(1+x_e)/2=1$. Paths that reach the same vertex share the outgoing edges. For a fixed starting word $v$, let $C_t(w)$ count the open paths of length $t$ to word $w$, with $C_0$ the unit row at $v$. Write $R_t=\E\sum_w C_t(w)^2$.
+
+\begin{lemma}\label{collision}
+The value of $R_t$ is independent of $v$. For $0\le t\le K$ it satisfies $1\le R_t\le 2$ for all sufficiently large $s$.
+\end{lemma}
+\begin{proof}
+Put $\eta_{u+1}=C_{u+1}-C_uP$. Given the first $u$ layers of edges, this row has mean zero and uncorrelated entries. Its conditional sum of variances is $\frac12\sum_w C_u(w)^2$, since each word has two outgoing edges of variance $1/4$. In
+\[
+ C_t=C_0P^t+\sum_{u<t}\eta_{u+1}P^{t-1-u}
+\]
+the terms are orthogonal in mean square. By \eqref{rows},
+\begin{equation}\label{rec}
+ R_t=r_t+\tfrac12\sum_{u<t}R_u r_{t-1-u}.
+\end{equation}
+This gives independence of the starting word. With $a_t=r_t-r_{t-1}/2$ for $t\ge1$, subtract half the preceding recurrence from \eqref{rec} to obtain
+\[
+ R_t-R_{t-1}=a_t+\tfrac12\sum_{u=0}^{t-2} R_u a_{t-1-u}.
+\]
+Here $0\le a_t\le1/(2n)$. Starting at $R_0=1$, the increment is at most $t/(2n)$ as long as earlier terms are at most two. Since $K(K+1)/(4n)=o(1)$, induction proves the lemma.
+\end{proof}
+
+At every final word $w$ put an independent mark
+\[
+ T_w=q^{-1/2} z_{w,0}\prod_{\ell=1}^{d-1}\frac{1+z_{w,\ell}}2,
+ \qquad q=2^{1-d}=K^{-8}.
+\]
+The signs $z$ are fresh, so the marks are centered of variance one, of degree at most $d$, and nonzero with probability $q$. Let $Y_j(v)$ be the sum of final marks over all open paths from $(v,K-j)$, counting multiplicities. In particular $Y_0(v)=T_v$. Independence of the marks and Lemma~\ref{collision} give
+\begin{equation}\label{suffix}
+                   \|Y_j(v)\|_2^2=R_j .
+\end{equation}
+
+Take a uniform starting word $U$ on a separate block of input signs. To produce each letter use recursive majority of three on a disjoint ternary tree of height $h$, with $(5/6)^h\le1/n$. At each node visit children in an independent uniform random order and evaluate the third only if the first two disagree. The output is a balanced sign independent of these permutations. Each child is visited with probability $5/6$, independently of its own subtree, so each leaf is queried with probability $(5/6)^h$. Thus $U$ is a function of the input and the algorithmic randomness affects only the cost.
+
+Define $f=Y_K(U)$. Compute $U$, explore all open paths from $U$ in order of increasing time, and read the marks at reached endpoints. At a repeated vertex keep the path count and query its two edges just once. Averaged over $U$, the expected number of paths at any given word of any layer is $1/n$, by double stochasticity. Consequently,
+\begin{equation}\label{cost}
+ \E f=0,\quad 1\le\|f\|_2^2\le2,\quad
+ \PP(f\ne0)\le q,\quad \delta_f\le 1/n .
+\end{equation}
+For the third bound, a nonzero output requires a reached nonzero mark, and the expected total number of paths to the last layer is one. Each edge at time zero is queried with probability exactly $1/n$.
+
+\section{Correlating a product with a low-degree polynomial}
+Write $\mathcal H_j$ for the information in all marks and the last $j$ edge layers, excluding the input for $U$. With $\bar Y_j=n^{-1}\sum_vY_j(v)$, double stochasticity gives $\E[f\mid\mathcal H_j]=\bar Y_j$. For $1\le j\le K$ let $H_j=\bar Y_j-\bar Y_{j-1}$. In the following sum the edges run from time $K-j$ to time $K-j+1$. Thus
+\begin{equation}\label{diff}
+    H_j=\frac1n\sum_{e=(v,w)}(B_e-1/2)Y_{j-1}(w),\qquad
+    \|H_j\|_2^2=\frac{R_{j-1}}{2n}.
+\end{equation}
+The second identity follows by independence in the new layer and \eqref{suffix}. Every Walsh monomial of $H_j$ involves a sign from that layer and none from an earlier layer. In particular, the supports of the Walsh coefficients of different $H_j$ are disjoint. Each coefficient there equals the corresponding coefficient of $f$, since taking conditional expectations onto coordinate blocks deletes precisely the monomials outside them. This also follows by expanding $f-\bar Y_K$, whose monomials all use an input for $U$.
+
+Use just the lengths from $d$ to $K$ and put
+\[
+ L^2=\sum_{j=d}^K\frac{\|H_j\|_2^2}{j^2},\qquad
+ g=\frac1L\sum_{j=d}^K\frac{H_j}{j},\qquad \alpha=\langle f,g\rangle.
+\]
+Then $g$ is centered with norm one. By \eqref{diff} and the lemma,
+\begin{equation}\label{est}
+ L^2\asymp\frac1{nd},\qquad
+ \alpha=\frac1L\sum_{j=d}^K\frac{\|H_j\|_2^2}{j}
+ \asymp \sqrt{d/n}\log(K/d),\qquad m\alpha^2\asymp1 .
+\end{equation}
+The last comparison is the reason for choosing $n$ as in \eqref{parameters}. Every path uses $j$ edges, so $\deg H_j\le j+d$. The mean degree of the squared Walsh coefficients of $g$ satisfies
+\begin{equation}\label{mean}
+ D:=\sum_S|S|\widehat g(S)^2
+ \le\frac1{L^2}\sum_{j=d}^K\frac{j+d}{j^2}\|H_j\|_2^2
+ \le C_0 s^2
+\end{equation}
+for an absolute $C_0$. Also $\widehat f(S)\widehat g(S)\ge0$ on every set, and the support of $\widehat g$ has degrees at most $K+d$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use $m$ independent copies of the entire input. On these blocks define
+\[
+ G=\prod_{i=1}^m g_i,\qquad
+ A=\sum_{i=1}^m f_i\prod_{\ell\ne i}g_\ell,\qquad F=A/\|A\|_2.
+\]
+Both $G$ and $A$ have mean zero, $\|G\|_2=1$, and
+\begin{equation}\label{prod}
+   \langle A,G\rangle=m\alpha,\qquad
+   \|A\|_2^2=m\|f\|_2^2+m(m-1)\alpha^2\asymp m.
+\end{equation}
+To compute $A$, first compute every $f_i$ by its exploration. If all vanish, output zero. Otherwise read every remaining bit. By \eqref{cost} the revealment satisfies
+\[
+                  1/n\le\delta\le 1/n+mq\le 2/n.
+\]
+
+Let $\op_k$ denote orthogonal projection onto degrees one through $k$, where
+\[
+                   k=\big\lceil 2(K+d+C_0 m s^2)\big\rceil .
+\]
+To see how much of \eqref{prod} survives projection, consider the first summand in $A$. Its coefficientwise product with $G$, divided by $\alpha$, is a probability distribution on Walsh sets. In the first block this distribution has weights $\widehat f(S)\widehat g(S)/\alpha$. The other blocks have weights $\widehat g(S)^2$, independently. Hence the total size is positive and its expectation is at most $K+d+(m-1)D\le k/2$. Markov's inequality keeps at least half the mass through degree $k$. Applying this to every summand gives
+\[
+ \|\op_k F\|_2\ \ge\ \langle \op_k F,G\rangle
+ \ \ge\ \frac{m\alpha}{2\|A\|_2}\ \gtrsim\ 1 .
+\]
+Finally, $k\asymp m s^2$, so $k\delta\asymp s^{-1}\asymp 1/\log k$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{Gross}
+R. Gross, \emph{Noise sensitivity from fractional query algorithms and the axis-aligned Laplacian}, \href{https://arxiv.org/abs/2201.10350}{arXiv:2201.10350}.
+\bibitem{SS}
+O. Schramm and J. E. Steif, \emph{Quantitative noise sensitivity and exceptional times for percolation}, Ann. of Math. (2) \textbf{171} (2010), 619--672.
+\end{thebibliography}
+\end{document}
