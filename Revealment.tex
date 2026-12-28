@@ -39,7 +39,7 @@
 \keywords{Revealment, Walsh expansion, randomized decision tree, noise sensitivity, branching process}
 \begin{document}
 \begin{abstract}
-Schramm and Steif asked whether a decision tree of revealment $\delta$ forces the first $k$ nonconstant Walsh levels of its output to carry at most $O(k\delta)$ of its squared norm. We construct centered real functions on uniform cubes for which a fixed fraction of the variance lies in these levels while $k\delta$ is of order $1/\log k$. A directed graph with two outgoing edges per vertex gives a sequence of orthogonal projections indexed by the length of a path suffix. We weight these projections by reciprocal length and use independent copies to place the resulting correlation below a common degree cutoff.
+Schramm and Steif asked whether a decision tree of revealment $\delta$ forces the first $k$ nonconstant Walsh levels of its output to carry at most $O(k\delta)$ of its squared norm. We construct balanced Boolean functions on uniform cubes for which a fixed fraction of the variance lies in these levels while $k\delta$ is of order $1/\log k$. A directed graph with two outgoing edges per vertex gives a sequence of orthogonal projections indexed by the length of a path suffix. We weight these projections by reciprocal length and use independent copies to place the resulting correlation below a common degree cutoff. For an individual level the Schramm--Steif upper bound is sharp up to a universal constant, even for balanced Boolean functions.
 \end{abstract}
 \maketitle
 
@@ -57,7 +57,7 @@ A decision tree computes $F$ exactly, choosing its next coordinate from the answ
 On page 623, following that theorem, they raised the possibility of replacing the left side by the sum through level $j$, up to a universal factor. Centering removes any issue with level zero. The following construction gives a negative answer.
 
 \begin{theorem}\label{main}
-There are integers $k\to\infty$, mean-zero real functions $F$ of norm one on finite uniform cubes, and randomized decision trees computing them with revealments $\delta$ such that
+There are integers $k\to\infty$, balanced functions $F$ taking values in $\{-1,1\}$ on finite uniform cubes, and randomized decision trees computing them with revealments $\delta$ such that
 \[
              k\delta\asymp \frac{1}{\log k},\qquad
              \wt_{[1,k]}(F)\ge c
@@ -68,7 +68,16 @@ In particular, if $X'$ is obtained from $X$ by resampling each sign independentl
 \[
  \E[F(X)F(X')]=\sum_{j\ge1}(1-\eps)^j\wt_j(F)\ge c(1-1/k)^k.
 \]
-The functions in the theorem are real-valued. The corresponding question for Boolean outputs and the best possible factor at a single level in \eqref{single} remain separate issues. Gross \cite{Gross} gives an extension of the single-level estimate to fractional queries. We use only ordinary bit queries.
+For a set of positive levels $J$, let $M_J(\delta)$ be the supremum of $\sum_{j\in J}\wt_j(F)$ over balanced sign functions on arbitrary finite cubes computable with revealment at most $\delta$. The next theorem gives the order asked for in \cite[Section 10, Question (5)]{SS}, and quantifies the failure for a sum of levels.
+
+\begin{theorem}\label{sharp}
+For every integer $k\ge1$ and every $0<\delta\le1$,
+\[
+ c\min(1,k\delta)\le M_{\{k\}}(\delta)\le\min(1,k\delta),\qquad
+ M_{[1,k]}(\delta)\ge c\min(1,k\delta\log(2k)).
+\]
+\end{theorem}
+Here and below $[1,k]$ denotes the integer interval. The upper bound follows from \eqref{single} and Parseval. We do not determine the optimal constant for one level or the optimal upper bound for the interval. Gross \cite{Gross} gives an extension of the single-level estimate to fractional queries. We use only ordinary bit queries.
 
 Here is the idea of the construction. First compute a function $f$ by following open paths from one random vertex. Even after the choice of vertex has been averaged out, each additional layer of edges accounts for a comparable increment in squared norm. Weighting the increments in inverse proportion to their degree bounds produces a function $g$ correlated with $f$. Computing $g$ directly may be expensive. We arrange that $f$ vanishes very often, so that one can usually determine a sum of products involving $g$ without evaluating a single copy of $g$.
 
@@ -151,7 +160,7 @@ The last comparison is the reason for choosing $n$ as in \eqref{parameters}. Eve
 \end{equation}
 for an absolute $C_0$. Also $\widehat f(S)\widehat g(S)\ge0$ on every set, and the support of $\widehat g$ has degrees at most $K+d$.
 
-\begin{proof}[Proof of Theorem~\ref{main}]
+\begin{proof}[Construction of the real-valued examples]
 Use $m$ independent copies of the entire input. On these blocks define
 \[
  G=\prod_{i=1}^m g_i,\qquad
@@ -177,6 +186,40 @@ To see how much of \eqref{prod} survives projection, consider the first summand 
  \ \ge\ \frac{m\alpha}{2\|A\|_2}\ \gtrsim\ 1 .
 \]
 Finally, $k\asymp m s^2$, so $k\delta\asymp s^{-1}\asymp 1/\log k$.
+\end{proof}
+
+\section{Balanced signs and a single level}
+
+\begin{lemma}\label{transfer}
+If $F$ is real, centered and of norm one, with an algorithm of revealment $\rho>0$, then for any finite set $J$ of positive levels,
+\[
+ M_J(\rho)\ge \frac2\pi \|\op_J F\|_2^2,
+\]
+where $\op_J$ projects onto levels in $J$.
+\end{lemma}
+\begin{proof}
+Let $V=\op_J F/\|\op_J F\|_2$, omitting the trivial zero case. On $2a$ independent blocks form
+\[
+ (B_a,D_a)=(2a)^{-1/2}\sum_{i=1}^a
+ (F_i-F'_i,V_i-V'_i).
+\]
+Take the sign of $B_a$, breaking a tie by a fresh balanced recursive majority of revealment at most $\rho$. This gives a balanced function $Q_a$ by symmetry. Evaluating all copies of $F$ and the extra majority preserves the revealment. In particular the sign used on a tie belongs to the input. The central limit theorem gives a standard normal pair in the limit, with correlation $\langle F,V\rangle$. The discontinuity at zero has limiting probability zero, and $\E D_a^2=1$ gives uniform integrability. Gaussian regression therefore yields
+\[
+ \lim_{a\to\infty}\E[Q_aD_a]=\sqrt{2/\pi}\,\|\op_J F\|_2 .
+\]
+Since $D_a$ is a unit vector on the specified levels of the larger cube, the claim follows. Applying the construction for each $s$ with a sufficiently large finite $a$ proves Theorem~\ref{main}, with the same algorithmic revealment as in Section 3.
+\end{proof}
+
+We also use an elementary way of reducing the revealment. Given a balanced sign function of revealment $r$, make $b$ independent copies, with $b$ a power of two. Output the copy indexed by a uniform word obtained from independent recursive majorities of revealment at most $r/b$. Only the selected copy is queried. The revealment is at most $r/b$, and averaging out the index gives the arithmetic mean of the copies. This retains at least $1/b$ of the original mass on any specified positive levels, by orthogonality. For any budget $\delta$ choose the smallest such $b\ge r/\delta$. Then $1/b\ge\frac12\min(1,\delta/r)$.
+
+\begin{proof}[Proof of Theorem~\ref{sharp}]
+For one level take
+\[
+             F=\prod_{i=1}^k\frac{x_i+y_i}{\sqrt2}.
+\]
+This has norm one and every monomial has degree $k$. Test the pairs in uniform random order and stop at the first unequal pair. The expected number of pairs read is $\sum_{j=0}^{k-1}2^{-j}=2(1-2^{-k})$, so $r=2(1-2^{-k})/k$. Lemma~\ref{transfer} and the index construction give the first lower bound.
+
+For the second, the cutoffs $k_s$ in Section 3 satisfy $k_s\asymp 4^s s^2$. Thus for all large $k$ some $k_s\le k$ is comparable to $k$. The balanced example for $k_s$ has fixed positive mass through $k$ and revealment $r\lesssim1/(k\log(2k))$. Use the same index construction. The first bound absorbs the remaining bounded values of $k$.
 \end{proof}
 
 \begin{thebibliography}{9}
